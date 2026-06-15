@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecRecon Pro - Web Security Testing</title>
+    
+    <!-- Pico.css for lightweight, dark-mode-first styling -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    
+    <!-- Custom styles for the extension -->
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Legal Warning Banner -->
+        <div class="legal-banner">
+            <strong>⚠️ LEGAL WARNING:</strong> Only test systems you own or have written permission to test. 
+            Unauthorized testing is illegal and may result in criminal prosecution.
+        </div>
+
+        <!-- Header Section -->
+        <header class="extension-header">
+            <h1>🛡️ SecRecon Pro</h1>
+            <p class="subtitle">Professional Web Security Testing</p>
+            <div id="current-url" class="url-display">
+                <span class="label">Target:</span>
+                <span id="target-url" class="url-text">Loading...</span>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="headers">Headers</button>
+            <button class="tab-btn" data-tab="cookies">Cookies</button>
+            <button class="tab-btn" data-tab="xss">XSS Probe</button>
+            <button class="tab-btn" data-tab="redirects">Redirects</button>
+            <button class="tab-btn" data-tab="cors">CORS</button>
+            <button class="tab-btn" data-tab="paths">Paths</button>
+            <button class="tab-btn" data-tab="inspector">Inspector</button>
+            <button class="tab-btn" data-tab="report">Report</button>
+        </nav>
+
+        <!-- Tab Content Areas -->
+        <main class="tab-content">
+            <!-- Headers Tab -->
+            <section id="tab-headers" class="tab-pane active">
+                <h2>Security Headers Analysis</h2>
+                <div class="scan-controls">
+                    <button id="btn-scan-headers" class="btn-primary">
+                        🔍 Scan Headers
+                    </button>
+                    <span class="scan-status" id="headers-status"></span>
+                </div>
+                <div id="headers-results" class="results-container">
+                    <p class="placeholder-text">Click "Scan Headers" to analyze security headers</p>
+                </div>
+            </section>
+
+            <!-- Cookies Tab -->
+            <section id="tab-cookies" class="tab-pane">
+                <h2>Cookie Security Analysis</h2>
+                <div class="scan-controls">
+                    <button id="btn-scan-cookies" class="btn-primary">
+                        🍪 Analyze Cookies
+                    </button>
+                    <span class="scan-status" id="cookies-status"></span>
+                </div>
+                <div id="cookies-results" class="results-container">
+                    <p class="placeholder-text">Click "Analyze Cookies" to check cookie security attributes</p>
+                </div>
+            </section>
+
+            <!-- XSS Probe Tab -->
+            <section id="tab-xss" class="tab-pane">
+                <h2>XSS Reflection Probe</h2>
+                <div class="warning-box">
+                    <strong>⚠️ Active Test:</strong> This will inject benign payloads into URL parameters and form fields. 
+                    Ensure you have authorization before proceeding.
+                </div>
+                <div class="scan-controls">
+                    <label for="xss-payload-level">Payload Aggressiveness:</label>
+                    <select id="xss-payload-level">
+                        <option value="conservative">Conservative (Basic)</option>
+                        <option value="moderate" selected>Moderate (Recommended)</option>
+                        <option value="extensive">Extensive (Thorough)</option>
+                    </select>
+                    <button id="btn-run-xss" class="btn-warning">
+                        🎯 Run XSS Probe
+                    </button>
+                    <span class="scan-status" id="xss-status"></span>
+                </div>
+                <div id="xss-results" class="results-container">
+                    <p class="placeholder-text">Configure payload level and click "Run XSS Probe"</p>
+                </div>
+            </section>
+
+            <!-- Redirects Tab -->
+            <section id="tab-redirects" class="tab-pane">
+                <h2>Open Redirect Check</h2>
+                <div class="warning-box">
+                    <strong>⚠️ Active Test:</strong> Tests common redirect parameters with a safe canary URL.
+                </div>
+                <div class="scan-controls">
+                    <label for="redirect-canary">Canary URL:</label>
+                    <input type="text" id="redirect-canary" value="https://example.com/canary" placeholder="Safe canary URL">
+                    <button id="btn-run-redirects" class="btn-warning">
+                        🔄 Check Redirects
+                    </button>
+                    <span class="scan-status" id="redirects-status"></span>
+                </div>
+                <div id="redirects-results" class="results-container">
+                    <p class="placeholder-text">Click "Check Redirects" to test for open redirects</p>
+                </div>
+            </section>
+
+            <!-- CORS Tab -->
+            <section id="tab-cors" class="tab-pane">
+                <h2>CORS Misconfiguration Check</h2>
+                <div class="warning-box">
+                    <strong>⚠️ Active Test:</strong> Sends cross-origin requests with spoofed Origin headers.
+                </div>
+                <div class="scan-controls">
+                    <label for="cors-origin">Test Origin:</label>
+                    <input type="text" id="cors-origin" value="https://evil.com" placeholder="Origin to test">
+                    <button id="btn-run-cors" class="btn-warning">
+                        🌐 Test CORS
+                    </button>
+                    <span class="scan-status" id="cors-status"></span>
+                </div>
+                <div id="cors-results" class="results-container">
+                    <p class="placeholder-text">Click "Test CORS" to check for misconfigurations</p>
+                </div>
+            </section>
+
+            <!-- Paths Tab -->
+            <section id="tab-paths" class="tab-pane">
+                <h2>Directory Enumeration</h2>
+                <div class="warning-box">
+                    <strong>⚠️ Active Test:</strong> Probes for common paths and files. May trigger WAF/IDS.
+                </div>
+                <div class="scan-controls">
+                    <label for="wordlist-select">Wordlist:</label>
+                    <select id="wordlist-select">
+                        <option value="common">Common (50 paths)</option>
+                        <option value="extended" selected>Extended (500+ paths)</option>
+                        <option value="custom">Custom Upload</option>
+                    </select>
+                    <label for="path-delay">Delay (ms):</label>
+                    <input type="number" id="path-delay" value="100" min="0" max="5000" step="50">
+                    <button id="btn-run-paths" class="btn-warning">
+                        📁 Enumerate Paths
+                    </button>
+                    <span class="scan-status" id="paths-status"></span>
+                </div>
+                <div class="progress-container" id="paths-progress" style="display: none;">
+                    <progress id="paths-progress-bar" max="100" value="0"></progress>
+                    <span id="paths-progress-text">0 / 500</span>
+                </div>
+                <div id="paths-results" class="results-container">
+                    <p class="placeholder-text">Select wordlist and click "Enumerate Paths"</p>
+                </div>
+            </section>
+
+            <!-- Inspector Tab -->
+            <section id="tab-inspector" class="tab-pane">
+                <h2>Request/Response Inspector</h2>
+                <div class="scan-controls">
+                    <button id="btn-toggle-inspector" class="btn-secondary">
+                        ▶️ Start Monitoring
+                    </button>
+                    <button id="btn-clear-inspector" class="btn-secondary">
+                        🗑️ Clear Log
+                    </button>
+                    <label>
+                        <input type="checkbox" id="highlight-sensitive" checked>
+                        Highlight Sensitive Data
+                    </label>
+                </div>
+                <div id="inspector-results" class="results-container inspector-log">
+                    <p class="placeholder-text">Click "Start Monitoring" to capture network traffic</p>
+                </div>
+            </section>
+
+            <!-- Report Tab -->
+            <section id="tab-report" class="tab-pane">
+                <h2>Export Findings</h2>
+                <div class="scan-controls">
+                    <button id="btn-export-json" class="btn-primary">
+                        📄 Export JSON
+                    </button>
+                    <button id="btn-export-html" class="btn-primary">
+                        📊 Export HTML Report
+                    </button>
+                    <button id="btn-clear-findings" class="btn-danger">
+                        🗑️ Clear All Findings
+                    </button>
+                </div>
+                <div id="report-summary" class="report-summary">
+                    <h3>Current Session Summary</h3>
+                    <div id="summary-stats"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="extension-footer">
+            <span>SecRecon Pro v1.0.0</span>
+            <span class="status-indicator" id="global-status">Ready</span>
+        </footer>
+    </div>
+
+    <!-- Load popup script as module -->
+    <script type="module" src="popup.js"></script>
+</body>
+</html>

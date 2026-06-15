@@ -1,0 +1,94 @@
+{
+  "manifest_version": 3,
+  "name": "SecRecon Pro",
+  "version": "1.0.0",
+  "description": "Professional web security testing browser extension for penetration testers. Perform passive recon and active security assessments directly from your browser.",
+  "author": "Security Research Team",
+  "homepage_url": "https://github.com/sec-recon-pro",
+  "icons": {
+    "48": "assets/icon-48.png",
+    "96": "assets/icon-96.png",
+    "128": "assets/icon-128.png"
+  },
+  
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "webRequest",
+    "declarativeNetRequest",
+    "tabs",
+    "devtools"
+  ],
+  
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  
+  "optional_permissions": [
+    "cookies",
+    "downloads"
+  ],
+  
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "assets/icon-48.png",
+      "96": "assets/icon-96.png",
+      "128": "assets/icon-128.png"
+    },
+    "default_title": "SecRecon Pro - Web Security Testing"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  
+  "devtools_page": "devtools/devtools.html",
+  
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "modules/*.js",
+        "wordlists/*.txt",
+        "assets/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "cors_rules",
+        "enabled": true,
+        "path": "rules/cors_rules.json"
+      }
+    ]
+  },
+  
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "secrecon-pro@security.local",
+      "strict_min_version": "109.0",
+      "strict_max_version": "*"
+    },
+    "gecko_android": {
+      "strict_min_version": "109.0"
+    }
+  },
+  
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...",
+  
+  "minimum_chrome_version": "88"
+}
